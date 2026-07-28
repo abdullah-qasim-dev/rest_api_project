@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -13,7 +13,7 @@ router = APIRouter(
 
 
 # CREATE
-@router.post("/",response_model=schemas.PostResponse)
+@router.post("/", status_code=status.HTTP_201_CREATED,response_model=schemas.PostResponse)
 def create_post(
     post: schemas.PostCreate,
     db: Session = Depends(get_db),
@@ -99,10 +99,10 @@ def update_post(
         )
 
 
-    if post.user_id != current_user.id:
+    if (post.user_id != current_user.id and current_user.role != "admin"):
         raise HTTPException(
-            status_code=403,
-            detail="Not allowed"
+        status_code=403,
+        detail="Not allowed"
         )
 
     post.title = updated_post.title
@@ -141,11 +141,11 @@ def delete_post(
         )
 
 
-    if post.user_id != current_user.id:
-        raise HTTPException(
+    if (post.user_id != current_user.id and current_user.role != "admin"):
+            raise HTTPException(
             status_code=403,
             detail="Not allowed"
-        )
+            )
 
 
     db.delete(post)

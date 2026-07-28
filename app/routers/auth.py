@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
 from app.database import get_db
@@ -13,9 +13,7 @@ from app.security import (
 router = APIRouter(prefix="/auth",tags=["Auth"])
 
 
-@router.post("/register",
-             response_model=schemas.UserResponse
-             )
+@router.post("/register",status_code=status.HTTP_201_CREATED,response_model=schemas.UserResponse)
 
 def register(
     user: schemas.UserCreate,
@@ -35,6 +33,13 @@ def register(
             detail="Email already registered"
         )
 
+    normalized_role =user.role.strip().lower()
+    if normalized_role not in ["user", "admin"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid role. Must be 'user' or 'admin'"
+        )
+
 
     hashed_password = hash_password(
         user.password
@@ -45,9 +50,8 @@ def register(
         name=user.name,
         email=user.email,
         hashed_password=hashed_password,
-        role="user"
+        role=normalized_role
     )
-
 
     db.add(new_user)
     db.commit()

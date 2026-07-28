@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
+from httpx import post
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -12,10 +13,8 @@ router = APIRouter(
 )
 
 
-
 @router.post(
-    "/{post_id}",
-    response_model=schemas.CommentResponse
+    "/{post_id}",status_code=status.HTTP_201_CREATED, response_model=schemas.CommentResponse
 )
 def create_comment(
     post_id: int,
@@ -53,9 +52,6 @@ def create_comment(
     return new_comment
 
 
-
-
-
 @router.get(
     "/post/{post_id}",
     response_model=list[schemas.CommentResponse]
@@ -65,17 +61,21 @@ def get_comments(
     db: Session = Depends(get_db)
 ):
 
-    comments = db.query(
-        models.Comment
-    ).filter(
-        models.Comment.post_id == post_id
+    post = db.query(models.Post).filter(
+    models.Post.id == post_id
+    ).first()
+
+    if not post:
+        raise HTTPException(
+        status_code=404,
+        detail="Post not found"
+    )
+
+    comments = db.query(models.Comment).filter(
+    models.Comment.post_id == post_id
     ).all()
 
-
     return comments
-
-
-
 
 
 @router.put(
@@ -103,10 +103,10 @@ def update_comment(
         )
 
 
-    if comment.user_id != current_user.id:
+    if (comment.user_id != current_user.id and current_user.role != "admin"):
         raise HTTPException(
-            status_code=403,
-            detail="Not allowed"
+        status_code=403,
+        detail="Not allowed"
         )
 
 
@@ -118,8 +118,6 @@ def update_comment(
 
 
     return comment
-
-
 
 
 
@@ -146,10 +144,10 @@ def delete_comment(
         )
 
 
-    if comment.user_id != current_user.id:
+    if (comment.user_id != current_user.id and current_user.role != "admin"):
         raise HTTPException(
-            status_code=403,
-            detail="Not allowed"
+        status_code=403,
+        detail="Not allowed"
         )
 
 

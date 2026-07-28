@@ -6,6 +6,7 @@ class UserCreate(BaseModel):
     name: str
     email: str
     password: str
+    role: str
 
 
 class UserLogin(BaseModel):
@@ -21,6 +22,15 @@ class UserBasic(BaseModel):
 
 
 class UserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    role: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserList(BaseModel):
     id: int
     name: str
     email: str
