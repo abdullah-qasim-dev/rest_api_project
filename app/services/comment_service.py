@@ -19,7 +19,6 @@ def create_comment(
         models.Post.id == post_id
     ).first()
 
-
     if not post:
         raise HTTPException(
             status_code=404,
