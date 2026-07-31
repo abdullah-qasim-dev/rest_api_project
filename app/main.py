@@ -33,7 +33,6 @@ app.add_exception_handler(
     validation_exception_handler
 )
 
-
 @app.get("/")
 def home():
 

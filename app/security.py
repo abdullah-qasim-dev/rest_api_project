@@ -48,7 +48,7 @@ def create_access_token(data: dict):
     to_encode = data.copy()
 
     expire = datetime.utcnow() + timedelta(
-        minutes=30
+        minutes=2
     )
 
     to_encode.update({

@@ -37,12 +37,9 @@ def test_create_post(client):
         headers=headers
     )
 
-
     assert response.status_code == 201
 
-
     data = response.json()
-
 
     assert data["title"] == "My First Post"
     assert data["content"] == "Hello World"
@@ -72,7 +69,6 @@ def test_cannot_edit_someone_else_post(client):
 
 
     token_a = login_a.json()["access_token"]
-
 
     headers_a = {
         "Authorization": f"Bearer {token_a}"
@@ -128,6 +124,5 @@ def test_cannot_edit_someone_else_post(client):
         },
         headers=headers_b
     )
-
 
     assert response.status_code == 403
